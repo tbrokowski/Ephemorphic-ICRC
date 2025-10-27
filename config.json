@@ -1,0 +1,131 @@
+{
+  "dataset": {
+    "name": "tbrokowski/icrc-images",
+    "cache_dir": "./data/cache",
+    "output_dir": "./data/processed",
+    "train_split": 0.9,
+    "use_existing_captions": false,
+    "enhance_captions": true
+  },
+  
+  "caption_generation": {
+    "model": "swiss-ai/Apertus-8B-Instruct-2509",
+    "prompt_type": "training",
+    "batch_size": 1,
+    "max_length": 200,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "use_4bit_quantization": true
+  },
+  
+  "models": {
+    "stable_diffusion": {
+      "base_model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "output_dir": "./models/sd_finetuned",
+      "resolution": 1024,
+      "enabled": true
+    },
+    "mitsua": {
+      "base_model": "Mitsua/mitsua-diffusion-one",
+      "output_dir": "./models/mitsua_finetuned", 
+      "resolution": 512,
+      "enabled": true
+    }
+  },
+  
+  "training": {
+    "batch_size": 2,
+    "gradient_accumulation_steps": 4,
+    "num_epochs": 50,
+    "learning_rate": 1e-5,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "warmup_steps": 500,
+    "lr_scheduler": "cosine",
+    "mixed_precision": "fp16",
+    "gradient_checkpointing": true,
+    "dataloader_num_workers": 4,
+    "pin_memory": true,
+    "seed": 42
+  },
+  
+  "lora": {
+    "enabled": true,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.1,
+    "target_modules": [
+      "to_k", "to_q", "to_v", "to_out.0",
+      "proj_in", "proj_out",
+      "ff.net.0.proj", "ff.net.2"
+    ],
+    "bias": "none",
+    "init_lora_weights": "gaussian"
+  },
+  
+  "optimization": {
+    "enable_memory_efficient_attention": true,
+    "enable_cpu_offload": false,
+    "enable_model_cpu_offload": false,
+    "enable_sequential_cpu_offload": false,
+    "use_8bit_adam": false,
+    "use_gradient_checkpointing": true
+  },
+  
+  "logging": {
+    "project_name": "diffusion-finetuning",
+    "run_name": null,
+    "logging_steps": 10,
+    "save_steps": 500,
+    "validation_steps": 100,
+    "log_validation_images": true,
+    "num_validation_images": 4,
+    "validation_prompts": [
+      "A beautiful landscape painting",
+      "A modern architectural building",
+      "A person in natural lighting",
+      "Abstract art with vibrant colors"
+    ]
+  },
+  
+  "inference": {
+    "default_model": "stable_diffusion",
+    "num_inference_steps": 20,
+    "guidance_scale": 7.5,
+    "scheduler": "euler",
+    "safety_checker": false,
+    "requires_safety_checker": false
+  },
+  
+  "environment": {
+    "hf_token_file": "/mnt/light/scratch/users/$GASPAR/keys/hf_key.txt",
+    "wandb_token_file": "/mnt/light/scratch/users/$GASPAR/keys/wandb_key.txt",
+    "cache_dir": "./models/cache",
+    "models_dir": "./models",
+    "outputs_dir": "./outputs",
+    "logs_dir": "./logs"
+  },
+  
+  "rcp_specific": {
+    "node_pool": "h100",
+    "num_gpus": 4,
+    "memory_limit": "64Gi",
+    "cpu_limit": "16",
+    "use_shared_memory": true,
+    "mount_scratch": "/mnt/light/scratch",
+    "project_path": "/mnt/light/scratch/users/$GASPAR/diffusion-finetuning"
+  },
+  
+  "advanced": {
+    "compile_model": false,
+    "use_flash_attention": false,
+    "use_triton": false,
+    "torch_compile_mode": "default",
+    "gradient_clipping": true,
+    "ema_decay": 0.9999,
+    "use_ema": false,
+    "noise_offset": 0.0,
+    "snr_gamma": 5.0,
+    "prediction_type": "epsilon"
+  }
+}
